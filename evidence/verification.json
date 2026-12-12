@@ -1,0 +1,655 @@
+{
+  "address": "0x90B6adfA6219DaE4ea7644F4018107621c097176",
+  "chain_id": 61999,
+  "passed": 57,
+  "source_sha256": "c9190fbad732a2e3406313f9aa74b7d26c3f2bc9b1ab11dcd9bb4ec5443e1cb5",
+  "transactions": [
+    {
+      "function": "deploy",
+      "tx": "0xd15804c7db54c4db0383576062848d82b25ec21950225f35d9bf0aafe99fa387",
+      "execution": "SUCCESS"
+    },
+    {
+      "function": "create_ceremony",
+      "tx": "0x0628df1d6faaa43a4afec577b6f6adca8ea91f3b7c644d76595c63c2230a1bc4",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"7053c2699cb4459dc5aca505b03bee2fbbe28c5e979d6188bc493a40be52ed58\",\"ceremony_id\":\"release-now\",\"owner\":\"0x646454E139609564ae2bbDA7762bB4ADaA01B467\",\"quorum\":2,\"release_deadline\":\"2026-12-12 05:01:13.004484\",\"share_bond\":100,\"share_slots\":3,\"status\":\"open\"}"
+        }
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0xc354a5b0bf355fe104d6d0ff98be30d4408846587ca45332543f267838988ea1",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now\",\"commitment\":\"20e128db029573025899e8096e8be7f2fa113d2f99253d7cb01f3cb343fcf23b\",\"holder\":\"0x7E00fbA9CEdB280a1B7FD5bd692953DfFaC37f09\",\"participants\":1,\"quorum\":2,\"share_id\":\"release-now-share-1\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x7e478782c9ba473d4b01c36075563ac3c8d4b7a6dc5e4ed0cad0824b12f82f44",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now\",\"commitment\":\"f7756faa1edfa24240670434a4a55487d4dd90afcb9e822e673bddfa6f710f17\",\"holder\":\"0xF2c00c595714FF45b192edAA4b79d328Ae2f332e\",\"participants\":2,\"quorum\":2,\"share_id\":\"release-now-share-2\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x0eef3b1039ee34c5fd96678b9ec354bf5b5d61e1fc7da1ae60b6f22aff7cac14",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Freeze commitments before revealing"
+      },
+      "votes": {
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0x856bd68d156cffb95dc2caca4bff7c920acf8d051f629507ab023b26ba84951b",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Only the owner can freeze the ceremony"
+      },
+      "votes": {
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0x40c74c1cad58d8a874825cc359649cdc0e4e47be6536a4b33d96582c0e22b1c2",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now\",\"frozen\":true}"
+        }
+      },
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0xbf313e00d81f0fde6c2d6226786c46cc73a7c287ce6d2a9af0150602d88c70f1",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Commit phase is closed"
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0xf06281ba329ddf832cbe8d657c3d1cfd920decb1dfe7c00b72d7384fbea51baa",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Revealed share does not match the commitment"
+      },
+      "votes": {
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x31b05dd2277157ac436cadc93e12b1fe8b13d586186a37d8ca624a85fa110caa",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now\",\"holder\":\"0x7E00fbA9CEdB280a1B7FD5bd692953DfFaC37f09\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":1}"
+        }
+      },
+      "votes": {
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "create_ceremony",
+      "tx": "0x5032286aa46bd876c73b7b95a34c555fd0ec77ef71fa529022d6eab1aef713fd",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"5ad25fd6bc35b6099afa60165db7d97e194c4a77037e11841fe26a2a023394ad\",\"ceremony_id\":\"release-now-1797048362\",\"owner\":\"0x646454E139609564ae2bbDA7762bB4ADaA01B467\",\"quorum\":2,\"release_deadline\":\"2026-12-12 05:06:04.888585\",\"share_bond\":100,\"share_slots\":3,\"status\":\"open\"}"
+        }
+      },
+      "votes": {
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0xc6fc105a192b29202fec1f176e1296dca42361c52a7bab0f55148381fd0b61a8",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now-1797048362\",\"commitment\":\"20e128db029573025899e8096e8be7f2fa113d2f99253d7cb01f3cb343fcf23b\",\"holder\":\"0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7\",\"participants\":1,\"quorum\":2,\"share_id\":\"release-now-1797048362-share-1\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x24347835c207a69e3c41a0c38f2c22ba53801e3df2ff01e95ae162759a19a84c",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now-1797048362\",\"commitment\":\"f7756faa1edfa24240670434a4a55487d4dd90afcb9e822e673bddfa6f710f17\",\"holder\":\"0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847\",\"participants\":2,\"quorum\":2,\"share_id\":\"release-now-1797048362-share-2\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x6ea1ce9e65a5e7609a1bbe93ccff3dba19e597b058bef0b6f87e5fe653b335b6",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Freeze commitments before revealing"
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0x94f0bd9a743843fddab9d596650f1d62d35e848b354c03b8b9af2f57028e5ede",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Only the owner can freeze the ceremony"
+      },
+      "votes": {
+        "0x6fe9DE3d0adc76D6416A13CD8107aaE49A3CF98F": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0x5fb59bbfc00ec02f9c016c645717d7db6847397a3e1ddc681b4481585a597056",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now-1797048362\",\"frozen\":true}"
+        }
+      },
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x0cf81a7860049164a755dac04d3d97777e5e7243810c256d0f643bc094d0d24c",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Commit phase is closed"
+      },
+      "votes": {
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0xf2dfb8dcbc9b35f6b44106f1fe3f0fbcdaaf8fc77dfbe9402e20a0d7b13d6e66",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Revealed share does not match the commitment"
+      },
+      "votes": {
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x02ce2b716b4d4ca0faeb602e962268ab79397377457b716e906eb2952b97dc75",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now-1797048362\",\"holder\":\"0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":1}"
+        }
+      },
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0xa623ab1a7fd25e619f91bab8468bf65b3766b9f91cc12390c0fee50f7a594608",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "The ceremony has not reached its quorum of revealed shares"
+      },
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0xb6378be2d18e08983ba19b456e3b53d348f1feff9ec937d1e966f7f434880ec7",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-now-1797048362\",\"holder\":\"0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":2}"
+        }
+      },
+      "votes": {
+        "0x6DC61b906F74F44612c5545b0b79486133B3556d": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0x3b971cc745f987449546f66e6664f6406572b7807a6d63d7b9ad603808f38476",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"aec2c28288310f0786403d5ecf8ce7d9b1d15818bc437c800c8613351bdc148b\",\"ceremony_id\":\"release-now-1797048362\",\"digest\":\"878b71d44b0596798d8c087f22a014a983fc97e455f9a374726ab4cf9d2080b8\",\"each_revealed_paid\":100,\"key\":\"reconstructs\",\"owner_refund\":0,\"participants\":2,\"reasoning\":\"The revealed set contains the two distinct required fragments ('ORION operations approves release now' and 'ORION security approves release now') from valid slots, both contributing immediate release authorization without contradiction or delay.\",\"release\":\"fire\",\"revealed\":2,\"status\":\"settled\"}"
+        }
+      },
+      "votes": {
+        "0x19a02f95418A6c76091CDA37C4fc542CA82805c9": "agree",
+        "0x5e880d85a70De78dDEf86236d57c42e73F560615": "idle",
+        "0x725Ab89db6A9DD886Ba71Bc5E63a01070C325bE3": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "idle"
+      },
+      "stderr": "",
+      "consensus": true,
+      "messages": [
+        {
+          "messageType": "0",
+          "recipient": "0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        },
+        {
+          "messageType": "0",
+          "recipient": "0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        }
+      ],
+      "lifecycle": {
+        "state": "finalized",
+        "outcome": "accepted"
+      }
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0xa41c7767bfc40a6e03c0425afeba0a7f54c4734fab3d2cbed915b6e415c60518",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Ceremony is already settled"
+      },
+      "votes": {
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "create_ceremony",
+      "tx": "0x1380cf059fe576f7809b86d5b02b275a36e10e7a6f95e461668442ea08bc1af1",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"b6ffc50a2d25b775ccee75e39555be755910d42ac8d1a304e5d6be02af25c443\",\"ceremony_id\":\"release-hold-1797048362\",\"owner\":\"0x646454E139609564ae2bbDA7762bB4ADaA01B467\",\"quorum\":2,\"release_deadline\":\"2026-12-12 05:07:43.575284\",\"share_bond\":100,\"share_slots\":3,\"status\":\"open\"}"
+        }
+      },
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x917bd7b9371cabc439e3177e2ff92a9a874c7d080b9aca6f77f27be0161a87a5",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048362\",\"commitment\":\"20e128db029573025899e8096e8be7f2fa113d2f99253d7cb01f3cb343fcf23b\",\"holder\":\"0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7\",\"participants\":1,\"quorum\":2,\"share_id\":\"release-hold-1797048362-share-1\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x8076492ea56db65eb2de65ec409a9d73f4c975ca692ad0cca714ce24455ddd71",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048362\",\"commitment\":\"5bce3edf86d308654d846e868b037e5a408d2f8666d54e68e6214f81eb27a78d\",\"holder\":\"0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847\",\"participants\":2,\"quorum\":2,\"share_id\":\"release-hold-1797048362-share-2\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0xBE58b43DF1d991e054F743Cc5571dD7029F3B888": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0x7d2165fb6f777ad7e9880271f0a936cbb9c6295f05ca32d1176086d8695b2b21",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048362\",\"frozen\":true}"
+        }
+      },
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x0c47e29b572158ecc334a586e70150afc139bb36f969eee177b3d8581fe5824d",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048362\",\"holder\":\"0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":1}"
+        }
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0xe685ad80c9d5d3cb9c80626fe5e3c60af7f717ca169c026faa6cc1b174e3441d",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048362\",\"holder\":\"0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":2}"
+        }
+      },
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0x476838a9c42331572fbd7999e4ad0ec9d0909f9545d6e5e18ba3664f6ae84eb1",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"3c8973cd1d8cdc7a4d807e4caeebfdeae011572cd5f664225d32661a95e185c9\",\"ceremony_id\":\"release-hold-1797048362\",\"digest\":\"4b46680bcb5ba9ee1427eec138fb509a42f0d86527ea6aeffcba3ca0db4f0219\",\"each_revealed_paid\":100,\"key\":\"does_not_reconstruct\",\"owner_refund\":0,\"participants\":2,\"reasoning\":\"Slot 0 provides the required 'ORION operations approves release now' fragment, but slot 1 states 'ORION security approves only after the next audit' which is not the required 'ORION security approves release now' fragment and instead requests a later check. Because the required security fragment is missing and the revealed security fragment is both inconsistent with the protocol and conditional, the entire revealed set fails to reconstruct the secret under the protocol; the contradictory/irrelevant fragment causes abort.\",\"release\":\"abort\",\"revealed\":2,\"status\":\"settled\"}"
+        }
+      },
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "idle",
+        "0x22Eda431B7fBC1216baE3b077a78c973a8719c58": "disagree",
+        "0x62718FbDf0509A398aA525C152D60c1F7A9d33D3": "agree",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      },
+      "stderr": "",
+      "consensus": true,
+      "messages": [
+        {
+          "messageType": "0",
+          "recipient": "0x83ffa67F95ca9f29140e0AF6A6e2233d740C86a7",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        },
+        {
+          "messageType": "0",
+          "recipient": "0x2ba29d112B4a23aAa424A8cceB88Cb1872c2c847",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        }
+      ],
+      "lifecycle": {
+        "state": "finalized",
+        "outcome": "accepted"
+      }
+    },
+    {
+      "function": "create_ceremony",
+      "tx": "0xbed9afefe4b1e707fc4fbaf5d8946fd67fa4ae59ec257a21bb63f147d211982f",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"943cceb0f02593d1c3521420d684f922e1113464f94fca70e09300fb7bbf4550\",\"ceremony_id\":\"release-hold-1797048657\",\"owner\":\"0x646454E139609564ae2bbDA7762bB4ADaA01B467\",\"quorum\":2,\"release_deadline\":\"2026-12-12 05:11:00.698788\",\"share_bond\":100,\"share_slots\":3,\"status\":\"open\"}"
+        }
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0x81fe932f2fbf829d167e2510a32da43d6a724f137f15f9a5caa0a3f8de58a544",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048657\",\"commitment\":\"20e128db029573025899e8096e8be7f2fa113d2f99253d7cb01f3cb343fcf23b\",\"holder\":\"0xdb65cc79C7D01d90D52d24a82Aa89955c69F70D0\",\"participants\":1,\"quorum\":2,\"share_id\":\"release-hold-1797048657-share-1\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "commit_share",
+      "tx": "0xe27b8d3d1f51132aed2876ce7fb28ede328338b57ffbbaff9254e21bbd687272",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048657\",\"commitment\":\"5bce3edf86d308654d846e868b037e5a408d2f8666d54e68e6214f81eb27a78d\",\"holder\":\"0x4B2A4F3259d34599c7BF1bc765fC4738ABc323a5\",\"participants\":2,\"quorum\":2,\"share_id\":\"release-hold-1797048657-share-2\",\"status\":\"pending\"}"
+        }
+      },
+      "votes": {
+        "0x813890bC5bEDEB4F5437570962379F04738F18Cb": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "freeze_ceremony",
+      "tx": "0xc7d6a22d49a1336ae2226133ab5ec457dd0b2746c65bffb42bffc4bea85daf11",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048657\",\"frozen\":true}"
+        }
+      },
+      "votes": {
+        "0x534af64FFB6796Bc69aBf4C26c50788F1fFAfe56": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0xc519b1866fc748ba03ec9314912a28822e451974f08ccef47e60c0089ff14c7e",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048657\",\"holder\":\"0xdb65cc79C7D01d90D52d24a82Aa89955c69F70D0\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":1}"
+        }
+      },
+      "votes": {
+        "0x21e4F7ba6Ec0fbf70C019fbc0F9A797c3ed1F969": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "submit_share",
+      "tx": "0x9d18b6106cf4002f721a90c3fed8c459ff900f9b1ac373a6fc3841441f10b3c8",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_id\":\"release-hold-1797048657\",\"holder\":\"0x4B2A4F3259d34599c7BF1bc765fC4738ABc323a5\",\"quorum\":2,\"revealed\":0,\"status\":\"submitted\",\"submitted\":2}"
+        }
+      },
+      "votes": {
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0x3a4f3aafa158117f03c048b4e3e13df4eb9d2ab41e1a336d1da766a8b3eb9e64",
+      "execution": "SUCCESS",
+      "result": {
+        "status": "return",
+        "payload": {
+          "readable": "{\"ceremony_binding\":\"5602dd5aa93ff1d329ae898767faa9fe73bebe8fb277c7d7528b787fd2941db4\",\"ceremony_id\":\"release-hold-1797048657\",\"digest\":\"92052b8de71ead3599ff62e2c8bc2838e81a4000cb20d44cec132558b62a3ce0\",\"each_revealed_paid\":100,\"key\":\"reconstructs\",\"owner_refund\":0,\"participants\":2,\"reasoning\":\"Slot 0 provides operations approval for ORION and slot 1 provides security approval conditioned on the next audit, fulfilling both required roles for reconstruction but explicitly stating a future condition that prevents immediate release, resulting in a hold.\",\"release\":\"hold\",\"revealed\":2,\"status\":\"settled\"}"
+        }
+      },
+      "votes": {
+        "0x4eeaD269a60bB89c98a23c1BCd0bd101CafD90E0": "agree",
+        "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539": "idle",
+        "0xE74a9088aD4d6dBf3C8cABcC0B91072d2a8c8afa": "agree",
+        "0xe358f855C96d8E7243836cf986eb037175B9467e": "idle",
+        "0xee46B9Dc4c860149B1d140840284e5374854e746": "agree"
+      },
+      "stderr": "",
+      "consensus": true,
+      "messages": [
+        {
+          "messageType": "0",
+          "recipient": "0xdb65cc79C7D01d90D52d24a82Aa89955c69F70D0",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        },
+        {
+          "messageType": "0",
+          "recipient": "0x4B2A4F3259d34599c7BF1bc765fC4738ABc323a5",
+          "value": 100,
+          "data": "",
+          "onAcceptance": false
+        }
+      ],
+      "lifecycle": {
+        "state": "decided",
+        "outcome": "accepted"
+      }
+    },
+    {
+      "function": "settle_ceremony",
+      "tx": "0xec6f72c2a0f3745037091decb7507293234db48c191eb1fbb360110bfa9753dd",
+      "execution": "ERROR",
+      "result": {
+        "status": "rollback",
+        "payload": "Ceremony is already settled"
+      },
+      "votes": {
+        "0x240d2d7c8DF220110c26cfFFC532479319Cca0dC": "agree"
+      },
+      "stderr": "",
+      "consensus": false
+    }
+  ]
+}

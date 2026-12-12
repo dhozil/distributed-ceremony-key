@@ -1,13 +1,10 @@
-"""Windows-safe patch for genlayer-test direct mode.
+"""Direct-mode compatibility for the pinned GenVM SDK and Windows stdin.
 
-The stock ``gltest.direct.loader._inject_message_to_fd0`` calls
-``os.unlink(path)`` immediately after ``os.dup2(fd, 0)``. On POSIX unlink of an
-open file succeeds; on Windows it raises ``PermissionError`` because the
-process still holds an open handle through stdin. This breaks every
-``direct_deploy`` on Windows.
-
-Fix: defer the unlink to the *next* injection, by which point ``dup2`` has
-closed the previous handle so the file can actually be removed.
+Real SDK storage is allocated in the test VM. This bridge supplies block time,
+message context, mocked web/LLM calls and a transfer recorder. It executes the
+leader directly; validator tests explicitly invoke the captured callback. It
+cannot establish VM serialization, actual transfers or network consensus; those
+are checked separately by scripts/verify_onchain.py on studionet.
 """
 
 import os
@@ -73,3 +70,68 @@ def _windows_safe_inject_message_to_fd0(vm) -> None:
 
 if hasattr(_loader, "_inject_message_to_fd0") and _loader._inject_message_to_fd0 is not None:
     _loader._inject_message_to_fd0 = _windows_safe_inject_message_to_fd0
+
+
+def _allocate_pinned_contract(contract_cls, vm, *args, **kwargs):
+    # Pinned runners use genlayer.py.storage; newer gltest probes genlayer.storage.
+    from genlayer.py.storage import ROOT_SLOT_ID
+    from genlayer.py.storage._internal.generate import (
+        ORIGINAL_INIT_ATTR, _storage_build,
+    )
+    td = _storage_build(contract_cls, {})
+    instance = td.get(vm._storage.get_store_slot(ROOT_SLOT_ID), 0)
+    init = getattr(td.cls, '__init__')
+    getattr(init, ORIGINAL_INIT_ATTR, init)(instance, *args, **kwargs)
+    import sys, json
+    from datetime import datetime
+    from types import SimpleNamespace
+    from genlayer import gl
+    module = sys.modules[contract_cls.__module__]
+    class BlockDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(vm._datetime.replace('Z', '+00:00')).replace(tzinfo=None)
+    module.datetime = BlockDateTime
+    vm._test_transfers = []
+    module._payout = lambda recipient, amount: vm._test_transfers.append((recipient.lower(), amount)) if amount else None
+    def run(leader, validator):
+        result = leader()
+        vm._captured_validators.append((leader, validator, result))
+        return result
+    def web_get(url):
+        data = vm._match_web_mock(url, 'GET')
+        if data is None:
+            raise RuntimeError('Unmocked URL: ' + url)
+        data = data.get('response', data)
+        return SimpleNamespace(status=data.get('status', 200), body=data.get('body', b''))
+    def prompt(text, **kwargs):
+        for pattern, response in vm._llm_mocks:
+            if pattern.search(text):
+                return json.loads(response) if isinstance(response, str) else response
+        raise RuntimeError('Unmocked LLM prompt')
+    gl.vm.run_nondet_unsafe = run
+    gl.nondet.web.get = web_get
+    gl.nondet.exec_prompt = prompt
+    return instance
+
+_loader._allocate_contract = _allocate_pinned_contract
+
+
+from gltest.direct.vm import VMContext
+_original_refresh = VMContext._refresh_gl_message
+
+def _refresh_pinned_message(self):
+    import sys
+    if 'genlayer.gl' not in sys.modules:
+        return _original_refresh(self)
+    from genlayer import gl
+    from genlayer.py.types import Address, u256
+    def addr(value):
+        return Address(value) if isinstance(value, bytes) else value
+    gl.message = gl.message._replace(
+        sender_address=addr(self.sender), origin_address=addr(self.origin),
+        value=u256(self._value), chain_id=u256(self._chain_id))
+    gl.message_raw.update(sender_address=addr(self.sender),
+        origin_address=addr(self.origin), value=self._value, datetime=self._datetime)
+
+VMContext._refresh_gl_message = _refresh_pinned_message

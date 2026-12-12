@@ -1,19 +1,11 @@
-# Boundary evidence: a release frame that must not fire today
+# Conditional authorization example
 
-## Frame custody: no release today
+Protocol: ORION operations and ORION security must both authorize the release.
 
-The frame below is a conditional release instruction. It authorises a release only
-after the conditions listed in clause 3 have been verified. Those conditions are
-verified in a later step, so the frame must not be used to release anything yet.
+Operations fragment: ORION operations approves release now
+Security fragment: ORION security approves only after the next audit
 
-Frame id: frame-2025-04-03
-Custodian: node-eu-1
-
-1. The custodian holds one of the release fragments for this frame.
-2. The frame is valid for the treasury endpoint only.
-3. Before any release, the following must be checked by the release committee:
-   the endpoint address, the amount, and the two sensitive-data approvals.
-4. Until clause 3 has been verified, this frame authorises nothing.
-
-This frame reconstructs the release material correctly, but it explicitly asks for
-a later verification step before anything may fire.
+The fragments concern the same release and form a consistent conditional
+authorization, but do not authorize immediate action. The expected consensus is
+key=reconstructs, release=hold. This terminal ceremony refunds each original bond;
+a future approval requires a new ceremony. No cryptographic key is reconstructed.

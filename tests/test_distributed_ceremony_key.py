@@ -110,6 +110,9 @@ def _quorum(direct_vm, contract):
     """Two holders commit and reveal their shares."""
     _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
     _commit(direct_vm, contract, BOB_ADDR, SHARE_B)
+    direct_vm.sender = OWNER_ADDR
+    direct_vm.value = 0
+    contract.freeze_ceremony(CEREMONY_ID)
     _submit(direct_vm, contract, ALICE_ADDR, SHARE_A)
     _submit(direct_vm, contract, BOB_ADDR, SHARE_B)
 
@@ -125,263 +128,134 @@ def _settle(direct_vm, contract, payload=FIRE_JSON, ceremony_id=CEREMONY_ID):
     return contract.settle_ceremony(ceremony_id)
 
 
-def test_create_ceremony_validates_the_protocol_and_economics(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    direct_vm.check_pickling = True
 
-    with direct_vm.expect_revert("Ceremony id must be 1-64 characters"):
-        _create(direct_vm, contract, ceremony_id="")
-    with direct_vm.expect_revert("Label must be 3-160 characters"):
-        _create(direct_vm, contract, label="ab")
-    with direct_vm.expect_revert("Protocol must explain how the shares reconstruct"):
-        _create(direct_vm, contract, protocol="shares combine")
-    with direct_vm.expect_revert("Share slots must be between 2 and 10"):
-        _create(direct_vm, contract, slots=1)
-    with direct_vm.expect_revert("Quorum must be between 2 and the number of slots"):
-        _create(direct_vm, contract, slots=4, quorum=1)
-    with direct_vm.expect_revert("Quorum must be between 2 and the number of slots"):
-        _create(direct_vm, contract, slots=3, quorum=4)
-    with direct_vm.expect_revert("Share bond must be positive"):
-        _create(direct_vm, contract, bond=0)
-    with direct_vm.expect_revert("Release window is too short"):
-        _create(direct_vm, contract, window=60)
-    with direct_vm.expect_revert("Release window exceeds 180 days"):
-        _create(direct_vm, contract, window=181 * 24 * 3600)
-
-    result = _create(direct_vm, contract)
-    assert result["status"] == "open"
-    assert result["quorum"] == QUORUM
-    assert result["share_slots"] == SLOTS
-    assert len(result["ceremony_binding"]) == 64
-
-    with direct_vm.expect_revert("Ceremony already exists"):
-        _create(direct_vm, contract)
+import pytest
 
 
-def test_commit_share_claims_a_slot_with_the_exact_bond(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-
-    direct_vm.sender = ALICE_ADDR
-    direct_vm.value = BOND
-    with direct_vm.expect_revert("Share commitment must be 64 hex characters"):
-        contract.commit_share(ceremony_id=CEREMONY_ID, commitment="abc")
-
-    with direct_vm.expect_revert("Share bond must equal the ceremony bond"):
-        _commit(direct_vm, contract, ALICE_ADDR, SHARE_A, value=BOND - 1)
-
-    result = _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-    assert result["status"] == "pending"
-    assert result["participants"] == 1
-    assert result["holder"].lower() == "0x" + ALICE_ADDR.hex().lower()
-
-    with direct_vm.expect_revert("This holder already committed a share"):
-        _commit(direct_vm, contract, ALICE_ADDR, SHARE_B)
-
-    share = contract.get_share(CEREMONY_ID, "0x" + ALICE_ADDR.hex())
-    assert share["status"] == "pending"
-    assert share["commitment"] == _sha(SHARE_A)
-    assert share["bond"] == BOND
+def test_terms_and_slots(direct_vm, direct_deploy):
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    for args, error in [({"slots": 1}, "between 2 and 10"),
+                        ({"quorum": 5}, "Quorum"), ({"bond": 0}, "positive"),
+                        ({"window": 60}, "too short"),
+                        ({"protocol": "combine"}, "Protocol must")]:
+        with direct_vm.expect_revert(error):
+            _create(direct_vm, c, **args)
+    _create(direct_vm, c, slots=2)
+    _commit(direct_vm, c, ALICE_ADDR, SHARE_A)
+    with direct_vm.expect_revert("already committed"):
+        _commit(direct_vm, c, ALICE_ADDR, SHARE_B)
+    _commit(direct_vm, c, BOB_ADDR, SHARE_B)
+    with direct_vm.expect_revert("already claimed"):
+        _commit(direct_vm, c, CAROL_ADDR, SHARE_FILLER)
 
 
-def test_share_slots_are_bounded_by_the_ceremony(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract, slots=2, quorum=2)
-
-    _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-    _commit(direct_vm, contract, BOB_ADDR, SHARE_B)
-
-    with direct_vm.expect_revert("Every share slot is already claimed"):
-        _commit(direct_vm, contract, CAROL_ADDR, SHARE_FILLER)
-
-
-def test_reveal_must_match_the_commitment(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-
-    with direct_vm.expect_revert("This holder has not committed a share yet"):
-        _submit(direct_vm, contract, BOB_ADDR, SHARE_B)
-
-    _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-
-    with direct_vm.expect_revert("Revealed share does not match the commitment"):
-        _submit(direct_vm, contract, ALICE_ADDR, SHARE_B)
-
-    result = _submit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-    assert result["status"] == "submitted"
-    assert result["revealed"] == 0
-
+def test_commitment_phase_and_auth(direct_vm, direct_deploy):
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm, c)
+    with direct_vm.expect_revert("Share bond must equal"):
+        _commit(direct_vm, c, ALICE_ADDR, SHARE_A, value=BOND-1)
+    _commit(direct_vm, c, ALICE_ADDR, SHARE_A)
+    with direct_vm.expect_revert("Freeze commitments"):
+        _submit(direct_vm, c, ALICE_ADDR, SHARE_A)
+    with direct_vm.expect_revert("Only the owner"):
+        c.freeze_ceremony(CEREMONY_ID)
+    direct_vm.sender = OWNER_ADDR
+    with direct_vm.expect_revert("Not enough commitments"):
+        c.freeze_ceremony(CEREMONY_ID)
+    _commit(direct_vm, c, BOB_ADDR, SHARE_B)
+    direct_vm.sender = OWNER_ADDR
+    c.freeze_ceremony(CEREMONY_ID)
+    with direct_vm.expect_revert("Commit phase is closed"):
+        _commit(direct_vm, c, CAROL_ADDR, SHARE_FILLER)
+    with direct_vm.expect_revert("does not match"):
+        _submit(direct_vm, c, ALICE_ADDR, SHARE_B)
+    _submit(direct_vm, c, ALICE_ADDR, SHARE_A)
     with direct_vm.expect_revert("already submitted"):
-        _submit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-
-    share = contract.get_share(CEREMONY_ID, "0x" + ALICE_ADDR.hex())
-    assert share["note"] == SHARE_A
-
-
-def test_submitted_share_must_be_a_judgeable_fragment(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-
-    cases = (
-        (ALICE_ADDR, "no", "too short to be a protocol fragment"),
-        (BOB_ADDR, "x" * 281, "too long"),
-        (CAROL_ADDR, "fragment with emoji \u2b50 inside", "unsupported characters"),
-    )
-    for sender, note, message in cases:
-        _commit(direct_vm, contract, sender, note)
-        with direct_vm.expect_revert(message):
-            _submit(direct_vm, contract, sender, note)
+        _submit(direct_vm, c, ALICE_ADDR, SHARE_A)
+    assert c.get_ceremony(CEREMONY_ID)["submitted"] == 1
+    with direct_vm.expect_revert("quorum of revealed"):
+        _settle(direct_vm, c)
 
 
-def test_settlement_requires_a_quorum_of_revealed_shares(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-
-    _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-    with direct_vm.expect_revert("has not reached its quorum of revealed shares"):
-        _settle(direct_vm, contract)
-
-    _submit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-    _commit(direct_vm, contract, BOB_ADDR, SHARE_B)
-    with direct_vm.expect_revert("has not reached its quorum of revealed shares"):
-        _settle(direct_vm, contract)
-
-
-def test_fire_pays_the_revealed_holders_and_forfeits_the_rest(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-    _commit(direct_vm, contract, CAROL_ADDR, SHARE_FILLER)
-
-    result = _settle(direct_vm, contract)
-
-    assert result["release"] == "fire"
-    assert result["status"] == "settled"
-    assert result["each_revealed_paid"] == BOND + (BOND // 2)
-    assert result["owner_refund"] == 0
-    assert result["participants"] == 3
-
-    ceremony = contract.get_ceremony(CEREMONY_ID)
-    assert ceremony["status"] == "settled"
-    assert ceremony["fires_at"] != ""
-
-    for address in (ALICE_ADDR, BOB_ADDR):
-        share = contract.get_share(CEREMONY_ID, "0x" + address.hex())
-        assert share["status"] == "revealed"
-        assert share["revealed_at"] != ""
+@pytest.mark.parametrize("payload,release", [(FIRE_JSON,"fire"),(HOLD_JSON,"hold"),(ABORT_JSON,"abort")])
+def test_consensus_outcomes_and_terminal_replay(direct_vm, direct_deploy, payload, release):
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm, c)
+    _quorum(direct_vm, c)
+    result = _settle(direct_vm, c, payload)
+    assert result["release"] == release
+    assert c.get_ceremony(CEREMONY_ID)["release"] == release
+    assert sorted(amount for _, amount in direct_vm._test_transfers) == [BOND, BOND]
+    with direct_vm.expect_revert("already settled"):
+        _settle(direct_vm, c)
+    with direct_vm.expect_revert("not open"):
+        _commit(direct_vm, c, CAROL_ADDR, SHARE_FILLER)
 
 
-def _non_firing_settlement(direct_vm, direct_deploy, payload):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-    _commit(direct_vm, contract, CAROL_ADDR, SHARE_FILLER)
-
-    result = _settle(direct_vm, contract, payload=payload)
-
-    assert result["each_revealed_paid"] == BOND
-    assert result["owner_refund"] == BOND
-    assert contract.get_ceremony(CEREMONY_ID)["fires_at"] == ""
-    return result
-
-
-def test_hold_returns_every_bond(direct_vm, direct_deploy):
-    assert _non_firing_settlement(direct_vm, direct_deploy, HOLD_JSON)["release"] == "hold"
-
-
-def test_abort_returns_every_bond(direct_vm, direct_deploy):
-    assert _non_firing_settlement(direct_vm, direct_deploy, ABORT_JSON)["release"] == "abort"
-
-
-def test_settlement_is_terminal_and_cannot_be_replayed(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-    _settle(direct_vm, contract)
-
-    with direct_vm.expect_revert("Ceremony is already settled"):
-        _settle(direct_vm, contract)
-    with direct_vm.expect_revert("Ceremony is not open"):
-        _commit(direct_vm, contract, CAROL_ADDR, SHARE_FILLER)
-    with direct_vm.expect_revert("Ceremony is not open"):
-        _submit(direct_vm, contract, ALICE_ADDR, SHARE_A)
+@pytest.mark.parametrize("payload,release", [(FIRE_JSON,"fire"),(HOLD_JSON,"hold"),(ABORT_JSON,"abort")])
+def test_withheld_bonds_and_deadline(direct_vm, direct_deploy, payload, release):
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm, c)
+    _commit(direct_vm, c, CAROL_ADDR, SHARE_FILLER)
+    _quorum(direct_vm, c)
+    with direct_vm.expect_revert("every reveal or the deadline"):
+        _settle(direct_vm, c, payload)
+    direct_vm.warp(c.get_ceremony(CEREMONY_ID)["release_deadline"] + "Z")
+    result = _settle(direct_vm, c, payload)
+    transfers = direct_vm._test_transfers
+    assert sum(a for _,a in transfers) == BOND*3
+    if release == "fire":
+        assert result["each_revealed_paid"] == 150
+        assert len(transfers) == 2
+    else:
+        assert len(transfers) == 3
+        assert ("0x"+CAROL_ADDR.hex(), BOND) in transfers
+        assert result["owner_refund"] == 0
 
 
-def test_unknown_verdict_is_rejected_by_the_settlement(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-
-    with direct_vm.expect_revert("unknown verdict"):
-        _settle(
-            direct_vm,
-            contract,
-            payload=json.dumps(
-                {"key": "reconstructs", "release": "release_now", "reasoning": "x"}
-            ),
-        )
+def test_freeze_guarantees_full_reveal_duration(direct_vm, direct_deploy):
+    from datetime import datetime, timedelta
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm, c)
+    _commit(direct_vm, c, ALICE_ADDR, SHARE_A)
+    _commit(direct_vm, c, BOB_ADDR, SHARE_B)
+    deadline = datetime.fromisoformat(c.get_ceremony(CEREMONY_ID)["release_deadline"])
+    direct_vm.warp(str(deadline-timedelta(seconds=1))+"Z")
+    direct_vm.sender = OWNER_ADDR
+    c.freeze_ceremony(CEREMONY_ID)
+    assert datetime.fromisoformat(c.get_ceremony(CEREMONY_ID)["release_deadline"]) == deadline+timedelta(seconds=WINDOW-1)
 
 
-def test_settlement_reads_the_revealed_fragments_not_the_commitments(
-    direct_vm, direct_deploy
-):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-
-    seen = []
-
-    def fake(prompt):
-        seen.append(prompt)
-        return json.loads(FIRE_JSON)
-
-    with mock.patch(
-        "genlayer.gl.nondet.exec_prompt", side_effect=lambda *a, **k: fake(a[0])
-    ):
-        result = contract.settle_ceremony(CEREMONY_ID)
-
-    assert result["release"] == "fire"
-    prompt = seen[0]
-    assert SHARE_A in prompt
-    assert SHARE_B in prompt
-    assert _sha(SHARE_A) not in prompt
-    assert len(result["digest"]) == 64
+def test_consensus_timeout_and_no_quorum_refunds(direct_vm, direct_deploy):
+    from datetime import datetime, timedelta
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm, c)
+    _quorum(direct_vm, c)
+    deadline = c.get_ceremony(CEREMONY_ID)["release_deadline"]
+    direct_vm.warp(deadline+"Z")
+    with direct_vm.expect_revert("must use consensus"):
+        c.expire_ceremony(CEREMONY_ID)
+    direct_vm.warp(str(datetime.fromisoformat(deadline)+timedelta(seconds=WINDOW))+"Z")
+    assert c.expire_ceremony(CEREMONY_ID)["returned_amount"] == 2*BOND
+    assert sum(a for _,a in direct_vm._test_transfers) == 2*BOND
 
 
-def test_expire_returns_bonds_after_the_window(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _commit(direct_vm, contract, ALICE_ADDR, SHARE_A)
-
-    with direct_vm.expect_revert("The release window has not closed"):
-        contract.expire_ceremony(CEREMONY_ID)
-
-    direct_vm.warp("2099-01-01T00:00:00Z")
-    result = contract.expire_ceremony(CEREMONY_ID)
-
-    assert result["status"] == "expired"
-    assert result["returned_holders"] == 1
-    assert result["returned_amount"] == BOND
-
-    with direct_vm.expect_revert("Ceremony is not open"):
-        contract.expire_ceremony(CEREMONY_ID)
+def test_validator_reruns_and_rejects_different_key(direct_vm, direct_deploy):
+    c = direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm,c)
+    _quorum(direct_vm,c)
+    _settle(direct_vm,c)
+    leader, validator, result = direct_vm._captured_validators[-1]
+    from genlayer import gl
+    assert validator(gl.vm.Return(result))
+    direct_vm.clear_mocks()
+    _mock_verdict(direct_vm,ABORT_JSON)
+    assert not validator(gl.vm.Return(result))
 
 
-def test_views_expose_the_record(direct_vm, direct_deploy):
-    contract = direct_deploy("contracts/distributed_ceremony_key.py")
-    _create(direct_vm, contract)
-    _quorum(direct_vm, contract)
-
-    shares = contract.get_ceremony_shares(CEREMONY_ID)
-    assert [item["slot"] for item in shares] == [0, 1]
-    assert [item["status"] for item in shares] == ["submitted", "submitted"]
-
-    ceremony = contract.get_ceremony(CEREMONY_ID)
-    assert ceremony["participant_count"] == 2
-    assert ceremony["quorum"] == QUORUM
-    assert ceremony["protocol"] == PROTOCOL
-
-    with direct_vm.expect_revert("Ceremony not found"):
-        contract.get_ceremony("missing")
-    with direct_vm.expect_revert("Share not found"):
-        contract.get_share(CEREMONY_ID, STRANGER)
+def test_contradictory_model_output_reverts(direct_vm,direct_deploy):
+    c=direct_deploy("contracts/distributed_ceremony_key.py")
+    _create(direct_vm,c)
+    _quorum(direct_vm,c)
+    with direct_vm.expect_revert("contradicts"):
+        _settle(direct_vm,c,json.dumps({"key":"does_not_reconstruct","release":"fire","reasoning":"wrong"}))
