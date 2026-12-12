@@ -1,0 +1,62 @@
+Using contract 0x4611d37595D8304E7C1B545a72384Da7CBFF2316
+
+[1] ceremony economics
+    tx: 0xd569dbb6e11efadbecc5294b883762115dad8400e394a96a0aa2a7717eb1e737
+  PASS  quorum above the slot count is rejected
+    tx: 0x5dc6bce9d9c3ab4168f6f46540cb3d7940365179af86de9ebbd0bc2d988f10a8
+  PASS  a one-slot ceremony is rejected
+    tx: 0x5a95e07529e3d204d05d4aaa69f94956418d94d465d3e3c1f9b13205955d5ce7
+  PASS  zero bond is rejected
+    tx: 0x902c0d0024b6dbd5d2a0d893b1e10e790005065110a95720f2a311946a7e7eaa
+  PASS  window under an hour is rejected
+    tx: 0xbffb90b39562bc045f83c5b66c7d386e6f649ab0082487bfd4550cef101d2629
+  PASS  protocol without instructions is rejected
+    tx: 0x338be87206d453358c35ba19e5354fd276767850f494a63c0917adfd0473257d
+  PASS  ceremony opens with its protocol and bindings
+    tx: 0xba22d919ace7bb94177f9bebac1ae3f0bb6252af7951595fbcac56352fdde994
+  PASS  duplicate ceremony id is rejected
+
+[2] bond-exact share commitments
+    tx: 0xad7604b30fa6d9ae538ab9255f3f98f76d487cc19fadcc555384d14cc5c0e420
+  PASS  a bond below the ceremony bond is rejected
+    tx: 0x033bc1c40f507c8ec4f11e4484a6640fae0328cab102ce1fdfb851c7b50b9838
+  PASS  a malformed commitment is rejected
+    tx: 0x1e0232520c662c7900cdbd13dc0b7df87d2fbb0d26d79cd18ab0e09aa29b453f
+  PASS  a holder claims a slot by committing a share hash
+    tx: 0x58dfce79ce0bd3966320b36c3a6e5a231b4dbc861d8806513f163a5fb49995c5
+  PASS  the same holder cannot claim two slots
+
+[3] the reveal must match the commitment
+    tx: 0x379f7f327cedf6a32e2c1288c51ed0e6dc8b511b3c32abaa294bdc82c526a633
+  PASS  revealing a different share is rejected
+    tx: 0x1683da2476beaf9aff31688322ddda635944b61092091da2685b388fd3b4c901
+  PASS  the committed share can be revealed
+    tx: 0x43c19ee610cb2377fbca36d75115538d9f00946b2e4ce49aa501333c4d644c3c
+  PASS  a share cannot be revealed twice
+
+[4] settlement needs a quorum of revealed shares
+    tx: 0x85ec5fcc5cef61d397ca3539c78b06d36aaa2521ee63e508fb565634656707bb
+  PASS  one revealed share is below the quorum
+    tx: 0x369d4caf1c2440a999276f1b9e490c3e2755ff48cfec7646ceeaf0354f3e2fd0
+    tx: 0x8a87e2817fd6d6e7a00c2cdb7c3136a081da4d3e4fc6a9ce6aa65a9911192bf1
+  PASS  a committed but unrevealed share is below the quorum
+    tx: 0xf292128c1311ad2016e4ab11eb66ded5916a02814dd9be10df52722a4d2369fb
+
+[5] a third holder is forfeited when the key fires
+    tx: 0x1e0d2b22e85cb220ff94cc098d137ca1bbcaea66383abddf8fc6476fcbc7bcfb
+  PASS  the ceremony records three participants and two reveals
+
+[6] the release window closes for everyone
+    tx: 0xad8610872eb8d8079493ebc3b6399519a0ba026f90085f6d16f7695d4e674eb4
+    tx: 0xf27b0e626fde84f5f85a2ee00a1093ba5ce214e45e834cf25042f85c3f11c532
+    tx: 0x8bc530792ef944464740a5d6081c2836f9ddfb763897cf40a2a6b77a6733240d
+  PASS  expiring before the window closes is rejected
+
+[7] views
+    tx: 0x9c5d913b0c0e3d52a7eadddd0c082d6db8d9213ddcdf2d6c0f493dd35c23a106
+  PASS  an unknown ceremony is not readable
+  PASS  the share index reports every claimed slot
+    tx: 0xa93787824ba71522fbe52c924b8b7cc2d91f2d5c9d7ac88983531c2c854a7fd1
+  PASS  an unknown holder has no share
+
+21 passed, 0 failed
